@@ -295,6 +295,17 @@ PAGE = r"""<!doctype html>
   .step h4{font-size:15px}
   .step h4{margin:0 0 6px;font-size:16px}
   .step p{margin:0;color:var(--sub);font-size:14px}
+  /* Popup khulte hi step cards neeche se flip-up (stagger) — clip jaisa */
+  .howbox .steps{perspective:1100px}
+  .howbox .step{opacity:0;transform-origin:center bottom;animation:howpop .5s cubic-bezier(.16,.84,.34,1) both}
+  .howbox .step:nth-child(1){animation-delay:.08s}
+  .howbox .step:nth-child(2){animation-delay:.17s}
+  .howbox .step:nth-child(3){animation-delay:.26s}
+  .howbox .step:nth-child(4){animation-delay:.35s}
+  .howbox .step:nth-child(5){animation-delay:.44s}
+  .howbox .step:nth-child(6){animation-delay:.53s}
+  @media (prefers-reduced-motion: reduce){ .howbox .step{opacity:1;animation:none} }
+  @keyframes howboxin{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
 
   /* ---------- HOW-TO cards + popup ---------- */
   .howcards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;max-width:720px;margin:0 auto;perspective:1100px}
@@ -310,7 +321,7 @@ PAGE = r"""<!doctype html>
   .howcard p{margin:0 0 12px;color:var(--sub);font-size:14px}
   .howcard .hclink{color:var(--fill);font-weight:600;font-size:14px}
   .howmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;padding:20px}
-  .howbox{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:30px 26px 24px;max-width:920px;width:100%;max-height:86vh;overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45);transform-origin:center bottom;animation:howpop .42s cubic-bezier(.16,.84,.34,1)}
+  .howbox{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:30px 26px 24px;max-width:920px;width:100%;max-height:86vh;overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:howboxin .3s ease both}
   .howclose{position:absolute;top:10px;right:16px;background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:var(--sub)}
   .howclose:hover{color:var(--fg)}
   .vltable{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
