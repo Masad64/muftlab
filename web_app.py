@@ -297,15 +297,20 @@ PAGE = r"""<!doctype html>
   .step p{margin:0;color:var(--sub);font-size:14px}
 
   /* ---------- HOW-TO cards + popup ---------- */
-  .howcards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;max-width:720px;margin:0 auto}
-  .howcard{flex:1 1 240px;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 24px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}
-  .howcard:hover{transform:translateY(-4px)}
+  .howcards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;max-width:720px;margin:0 auto;perspective:1100px}
+  .howcard{flex:1 1 240px;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 24px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .6s cubic-bezier(.16,.84,.34,1),opacity .6s ease,box-shadow .25s}
+  /* scroll reveal — neeche se flip-up (sirf tab chhupao jab JS ne reveal-on lagaya ho, warna cards dikhte rahein) */
+  .reveal-on .howcard{opacity:0;transform:translateY(48px) rotateX(-24deg) scale(.95);transform-origin:center bottom}
+  .reveal-on .howcard.shown{opacity:1;transform:translateY(0) rotateX(0) scale(1)}
+  .howcard.shown:hover{transform:translateY(-6px);transition:transform .2s ease,box-shadow .2s}
+  @media (prefers-reduced-motion: reduce){ .reveal-on .howcard{opacity:1;transform:none} }
+  @keyframes howpop{from{opacity:0;transform:translateY(44px) rotateX(-16deg) scale(.95)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
   .howcard .hcico{font-size:42px;margin-bottom:10px}
   .howcard h4{margin:0 0 4px;font-size:19px;color:var(--fg)}
   .howcard p{margin:0 0 12px;color:var(--sub);font-size:14px}
   .howcard .hclink{color:var(--fill);font-weight:600;font-size:14px}
   .howmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;padding:20px}
-  .howbox{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:30px 26px 24px;max-width:920px;width:100%;max-height:86vh;overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .howbox{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:30px 26px 24px;max-width:920px;width:100%;max-height:86vh;overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45);transform-origin:center bottom;animation:howpop .42s cubic-bezier(.16,.84,.34,1)}
   .howclose{position:absolute;top:10px;right:16px;background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:var(--sub)}
   .howclose:hover{color:var(--fg)}
   .vltable{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
@@ -743,6 +748,30 @@ function closeHow(){
   ['howVoice','howImage'].forEach(function(id){ const m=$(id); if(m) m.style.display='none'; });
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeHow(); });
+
+/* ---- How-to cards: scroll aate hi neeche se flip-up (stagger) ---- */
+(function(){
+  function go(){
+    var wrap=document.querySelector('.howcards');
+    if(!wrap) return;
+    var cards=[].slice.call(wrap.querySelectorAll('.howcard'));
+    if(!cards.length) return;
+    if(!('IntersectionObserver' in window)){ cards.forEach(function(c){c.classList.add('shown');}); return; }
+    wrap.classList.add('reveal-on');
+    var io=new IntersectionObserver(function(ents){
+      ents.forEach(function(en){
+        if(en.isIntersecting){
+          var i=cards.indexOf(en.target);
+          setTimeout(function(){ en.target.classList.add('shown'); }, (i<0?0:i)*150);
+          io.unobserve(en.target);
+        }
+      });
+    },{threshold:0.2});
+    cards.forEach(function(c){ io.observe(c); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
+  else go();
+})();
 
 /* ---- i18n (English / Roman Urdu) ---- */
 const I18N = {
