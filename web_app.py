@@ -424,25 +424,71 @@ PAGE = r"""<!doctype html>
   .hdel{flex:none;width:22px;height:22px;border-radius:6px;border:none;cursor:pointer;background:var(--bg);color:var(--sub);
      box-shadow:2px 2px 4px var(--sd),-2px -2px 4px var(--sl)}
   .hdel:hover{color:var(--bad)}
+
+  /* ---------- SIDEBAR APP LAYOUT ---------- */
+  .appwrap{display:flex;align-items:stretch;min-height:100vh}
+  .sidebar{position:sticky;top:0;align-self:flex-start;height:100vh;width:230px;flex:none;
+    display:flex;flex-direction:column;gap:6px;padding:18px 14px;
+    background:var(--card);border-right:1px solid var(--line);box-shadow:var(--shadow);z-index:40}
+  .sbrand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px;
+    padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .sidenav{display:flex;flex-direction:column;gap:4px}
+  .sideitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:12px 14px;border-radius:12px;border:1px solid transparent;cursor:pointer;
+    background:transparent;color:var(--sub);font-weight:600;font-size:15px;font-family:inherit;
+    transition:background .15s,color .15s}
+  .sideitem:hover{background:var(--card2);color:var(--fg)}
+  .sideitem.active{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--fg);
+    border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+  .sideitem .si-ico{font-size:18px;width:22px;text-align:center;flex:none}
+  .sidesettings{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:10px}
+  .sidesettings #uiLang{width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--line);
+    border-radius:10px;padding:9px 10px;font-size:13px;font-weight:600;cursor:pointer}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .setrow .setlbl{font-size:13px;color:var(--sub);font-weight:600}
+  .appmain{flex:1 1 auto;min-width:0}
+  .view{display:none}
+  .view.active{display:block;animation:viewin .32s ease}
+  @keyframes viewin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* mobile: sidebar upar horizontal bar ban jaye */
+  @media(max-width:820px){
+    .appwrap{flex-direction:column}
+    .sidebar{position:sticky;top:0;width:auto;height:auto;flex-direction:row;flex-wrap:nowrap;
+      overflow-x:auto;gap:6px;padding:10px;border-right:none;border-bottom:1px solid var(--line);align-items:center}
+    .sbrand{border-bottom:none;border-right:1px solid var(--line);margin:0 6px 0 0;padding:0 12px 0 4px;white-space:nowrap}
+    .sidenav{flex-direction:row;gap:4px}
+    .sideitem{padding:9px 12px;font-size:14px;white-space:nowrap}
+    .sidesettings{margin:0 0 0 auto;flex-direction:row;align-items:center;border-top:none;padding:0 0 0 8px;gap:8px}
+    .sidesettings #uiLang{width:auto}
+    .sidesettings .ptitle{display:none}
+  }
 </style>
 </head>
 <body>
 
-<!-- NAV -->
-<div class="nav">
-  <div class="brand"><span class="navbadge"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="9" width="8" height="16" rx="4"/><path d="M14 22 a10 10 0 0 0 20 0" fill="none" stroke-width="2.6" stroke-linecap="round"/><line x1="24" y1="32" x2="24" y2="38" stroke-width="2.6" stroke-linecap="round"/><line x1="18" y1="38" x2="30" y2="38" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="grad">Muft Lab</span></div>
-  <div class="links">
-    <a href="#dashboard" data-i18n="nav_tool">Tool</a>
-    <a href="#imagestudio">Image Jadoo</a>
-    <a href="#how" class="hidemob" data-i18n="nav_how">How to use</a>
-    <a href="#community" class="hidemob" data-i18n="nav_comm">Community</a>
-    <select id="uiLang" title="Language" style="width:auto;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;cursor:pointer">
+<!-- SIDEBAR + APP -->
+<div class="appwrap">
+<aside class="sidebar">
+  <div class="sbrand"><span class="navbadge"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="9" width="8" height="16" rx="4"/><path d="M14 22 a10 10 0 0 0 20 0" fill="none" stroke-width="2.6" stroke-linecap="round"/><line x1="24" y1="32" x2="24" y2="38" stroke-width="2.6" stroke-linecap="round"/><line x1="18" y1="38" x2="30" y2="38" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="grad">Muft Lab</span></div>
+  <nav class="sidenav">
+    <button class="sideitem active" data-view="tools" onclick="showView('tools')"><span class="si-ico">&#128483;&#65039;</span><span data-i18n="nav_tool">Tool</span></button>
+    <button class="sideitem" data-view="voicelib" onclick="openVoiceLib()"><span class="si-ico">&#127908;</span><span data-i18n="left_vlib">Voice Library</span></button>
+    <button class="sideitem" data-view="images" onclick="showView('images')"><span class="si-ico">&#128444;&#65039;</span><span>Image Jadoo</span></button>
+    <button class="sideitem" data-view="how" onclick="showView('how')"><span class="si-ico">&#10067;</span><span data-i18n="nav_how">How to use</span></button>
+    <button class="sideitem" data-view="community" onclick="showView('community')"><span class="si-ico">&#128101;</span><span data-i18n="nav_comm">Community</span></button>
+  </nav>
+  <div class="sidesettings">
+    <p class="ptitle" style="margin:0 0 2px">Settings</p>
+    <select id="uiLang" title="Language">
       <option value="en">English</option>
       <option value="ur">Roman Urdu</option>
     </select>
-    <button class="tgl" id="themeBtn" title="Theme">&#9790;</button>
+    <div class="setrow"><span class="setlbl">Theme</span><button class="tgl" id="themeBtn" title="Theme">&#9790;</button></div>
   </div>
-</div>
+</aside>
+<main class="appmain">
+<div class="view active" data-view="tools">
 
 <!-- HERO -->
 <section class="hero" id="top">
@@ -509,7 +555,9 @@ PAGE = r"""<!doctype html>
   </div>
   <audio id="prev" style="display:none"></audio>
 </section>
+</div><!-- /view:tools -->
 
+<div class="view" data-view="images">
 <!-- IMAGE JADOO -->
 <section class="dash" id="imagestudio">
   <h2 class="sec-h">Image <span class="grad">Jadoo</span></h2>
@@ -556,6 +604,7 @@ PAGE = r"""<!doctype html>
     </div>
   </div>
 </section>
+</div><!-- /view:images -->
 
 <!-- VOICE LIBRARY (popup) -->
 <div class="howmodal" id="vlibModal" onclick="if(event.target===this)closeVoiceLib()">
@@ -572,6 +621,7 @@ PAGE = r"""<!doctype html>
 </div>
 
 <!-- HOW TO (compact cards + popup) -->
+<div class="view" data-view="how">
 <section class="how" id="how">
   <h2 class="sec-h" data-i18n-html="how_h">How to <span class="grad">use</span></h2>
   <p class="sec-s" data-i18n="how_sub2">Card par click karo &mdash; saare steps pop-up mein khul jayenge.</p>
@@ -590,6 +640,7 @@ PAGE = r"""<!doctype html>
     </div>
   </div>
 </section>
+</div><!-- /view:how -->
 
 <!-- HOW TO popups -->
 <div class="howmodal" id="howVoice" onclick="if(event.target===this)closeHow()">
@@ -622,6 +673,7 @@ PAGE = r"""<!doctype html>
 </div>
 
 <!-- COMMUNITY -->
+<div class="view" data-view="community">
 <section class="community" id="community">
   <h2 class="sec-h" data-i18n-html="comm_h">Get <span class="grad">150+ Hours</span> Training</h2>
   <p class="sec-s" data-i18n="comm_s">Learn YT Automation and AI</p>
@@ -633,12 +685,26 @@ PAGE = r"""<!doctype html>
     </div>
   </div>
 </section>
+</div><!-- /view:community -->
+</main>
+</div><!-- /appwrap -->
 
 <footer data-i18n-html="footer">&copy; Muft Lab &mdash; Free AI Voice Over. Powered by edge-tts.</footer>
 
 <script>
 const $ = id => document.getElementById(id);
 let VOICES=[], MAP={}, selectedVoice=null;
+
+/* ---- Sidebar: ek waqt mein ek section (view) dikhao ---- */
+function showView(name){
+  document.querySelectorAll('.view').forEach(function(v){
+    v.classList.toggle('active', v.getAttribute('data-view')===name);
+  });
+  document.querySelectorAll('.sideitem').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-view')===name);
+  });
+  try{ window.scrollTo(0,0); }catch(e){}
+}
 
 /* ---- Image Studio (TEST) ---- */
 const MODELS = {
@@ -1129,6 +1195,13 @@ renderVoiceLib();
 init().catch(e=>setStatus(t('st_voicesfail')+e,'var(--bad)'));
 (function(){ var L="ur"; try{L=localStorage.getItem("ml_lang")||"ur";}catch(e){} if(!I18N[L])L="ur"; $('uiLang').value=L; setUiLang(L); })();
 $('uiLang').onchange=function(){ setUiLang($('uiLang').value); renderHist(); };
+
+/* ---- Launch par hash ho to wahi view kholo (warna Tool) ---- */
+(function(){
+  var h=(location.hash||'').replace('#','');
+  var map={top:'tools',dashboard:'tools',imagestudio:'images',how:'how',community:'community'};
+  if(map[h]) showView(map[h]);
+})();
 renderHist();
 </script>
 </body>
